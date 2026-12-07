@@ -1,0 +1,6 @@
+{
+  "name": "Neymar — Florian Dang Voice Assistant",
+  "description": "Multilingual real-time voice assistant representing Florian Dang in French, English, and Spanish.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

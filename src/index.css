@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anton", "Impact", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #12091e;
+    color: #faf5f0;
+  }
+
+  /* Minimalistic GTA VI Leonida / Vice twilight-to-sunset atmosphere */
+  body {
+    min-height: 100vh;
+    background-color: #12091e;
+    background-image:
+      radial-gradient(120% 85% at 12% 0%, rgba(45, 22, 74, 0.92) 0%, rgba(18, 9, 30, 0) 58%),
+      radial-gradient(95% 75% at 88% 8%, rgba(232, 93, 117, 0.34) 0%, rgba(18, 9, 30, 0) 62%),
+      radial-gradient(85% 65% at 72% 96%, rgba(251, 192, 107, 0.24) 0%, rgba(18, 9, 30, 0) 64%),
+      radial-gradient(70% 55% at 15% 88%, rgba(92, 225, 230, 0.14) 0%, rgba(18, 9, 30, 0) 60%),
+      linear-gradient(165deg, #10081c 0%, #221036 38%, #4b1d45 72%, #8a3552 92%, #b85858 100%);
+    background-attachment: fixed;
+  }
+}
+
+/* Signature GTA display treatment: condensed bold letterforms with crisp legibility */
+.gta-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+
+.gta-gradient-text {
+  background: linear-gradient(180deg, #fff9f2 12%, #ffd7a6 58%, #ff7b9c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle dark atmospheric glass surface ensuring >= 7:1 WCAG AA contrast */
+.vice-surface {
+  background: rgba(15, 9, 26, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 240, 230, 0.11);
+}
+
+.vice-hairline {
+  border-color: rgba(255, 238, 228, 0.12);
+}
+
+/* Subtle custom scrollbar inside transcript */
+.vice-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.vice-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.vice-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 235, 224, 0.18);
+  border-radius: 999px;
+}
+.vice-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 235, 224, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
