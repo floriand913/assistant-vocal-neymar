@@ -121,7 +121,7 @@ async function startServer(): Promise<void> {
 
   httpServer.on("upgrade", (request, socket, head) => {
     const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
-    if (url.pathname === "/api/live") {
+    if (url.pathname === "/api/live" || url.pathname === "/api/live/") {
       wss.handleUpgrade(request, socket, head, (ws) => {
         wss.emit("connection", ws, request);
       });
@@ -147,6 +147,14 @@ async function startServer(): Promise<void> {
     }
 
     let closed = false;
+    let sessionReady = false;
+
+    // Keep WebSocket alive through reverse proxies (Cloud Run / Envoy)
+    const pingInterval = setInterval(() => {
+      if (clientWs.readyState === clientWs.OPEN) {
+        clientWs.ping();
+      }
+    }, 20000);
 
     const sessionPromise = liveAi.live
       .connect({
@@ -166,6 +174,7 @@ async function startServer(): Promise<void> {
         },
         callbacks: {
           onopen: () => {
+            sessionReady = true;
             safeSend(clientWs, { type: "ready", voice: voiceName, lang });
           },
           onmessage: (message: LiveServerMessage) => {
@@ -217,6 +226,14 @@ async function startServer(): Promise<void> {
           onclose: (event?: { code?: number; reason?: string }) => {
             if (closed) return;
             closed = true;
+            sessionReady = false;
+            clearInterval(pingInterval);
+            if (event?.code && event.code !== 1000 && event.reason) {
+              safeSend(clientWs, {
+                type: "error",
+                message: `Live session closed (${event.code}): ${event.reason}`,
+              });
+            }
             safeSend(clientWs, {
               type: "closed",
               code: event?.code ?? 1000,
@@ -229,6 +246,7 @@ async function startServer(): Promise<void> {
         },
       })
       .catch((err: unknown) => {
+        clearInterval(pingInterval);
         const errMsg =
           err instanceof Error ? err.message : "Failed to connect to Gemini Live API.";
         console.error("[Live Connect Failed]", errMsg);
@@ -248,9 +266,9 @@ async function startServer(): Promise<void> {
       }
 
       sessionPromise.then((session) => {
-        if (!session || closed) return;
+        if (!session || closed || !sessionReady) return;
         try {
-          if (msg.type === "audio" && typeof msg.data === "string") {
+          if (msg.type === "audio" && typeof msg.data === "string" && msg.data.length > 0) {
             session.sendRealtimeInput({
               audio: {
                 data: msg.data,
@@ -287,6 +305,8 @@ async function startServer(): Promise<void> {
 
     clientWs.on("close", () => {
       closed = true;
+      sessionReady = false;
+      clearInterval(pingInterval);
       sessionPromise.then((session) => {
         if (session) {
           try {

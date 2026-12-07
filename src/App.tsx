@@ -262,13 +262,22 @@ export default function App() {
                   )}
                 </div>
 
-                {/* Error Notice */}
+                {/* Error / Microphone Notices */}
                 {voice.error && (
                   <p
                     role="alert"
                     className="mb-4 text-xs font-medium text-[#FF8BA7]"
                   >
                     {voice.error}
+                  </p>
+                )}
+
+                {voice.micWarning && !voice.error && (
+                  <p
+                    role="status"
+                    className="mb-4 text-xs leading-relaxed text-[#FBC06B]"
+                  >
+                    {voice.micWarning}
                   </p>
                 )}
 
